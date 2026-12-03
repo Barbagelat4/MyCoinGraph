@@ -39,13 +39,22 @@ export default function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500">
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 via-indigo-600 to-emerald-500 shadow-[0_0_25px_rgba(14,165,233,0.35)] ring-1 ring-white/20">
+              <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>
+              </span>
               <CandlestickChart className="h-5 w-5 text-white" />
-            </span>
+            </div>
             <div>
-              <h1 className="text-lg font-bold leading-tight text-white">MyCoinGraph</h1>
-              <p className="text-xs text-slate-400">Terminal financiero educativo</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-bold tracking-tight text-white">MyCoinGraph</h1>
+                <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                  v2.0 Pro
+                </span>
+              </div>
+              <p className="text-xs font-medium text-slate-400">Terminal financiero & Top 25 Crypto</p>
             </div>
           </div>
 
