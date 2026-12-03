@@ -4,12 +4,31 @@ import { DEMO_QUOTES, generateDemoSeries, USD_CLP_DEMO } from './demo';
 const CG_IDS: Record<string, string> = {
   BTC: 'bitcoin',
   ETH: 'ethereum',
-  SOL: 'solana',
-  ADA: 'cardano',
+  USDT: 'tether',
+  BNB: 'binancecoin',
+  USDC: 'usd-coin',
   XRP: 'ripple',
+  SOL: 'solana',
+  TRX: 'tron',
+  HYPE: 'hyperliquid',
+  ZEC: 'zcash',
   DOGE: 'dogecoin',
+  LEO: 'leo-token',
+  XMR: 'monero',
+  LINK: 'chainlink',
+  ADA: 'cardano',
+  USDe: 'ethena-usde',
+  DAI: 'dai',
+  XLM: 'stellar',
+  BCH: 'bitcoin-cash',
+  NEAR: 'near',
+  LTC: 'litecoin',
+  CC: 'canton',
+  RLUSD: 'ripple-usd',
+  UNI: 'uniswap',
   AVAX: 'avalanche-2',
 };
+
 
 const CG_DAYS: Record<Timeframe, string> = {
   '1D': '1',
@@ -51,16 +70,17 @@ export async function fetchQuotes(force = false): Promise<{
   const quotes: Record<string, AssetQuote> = {};
   let isDemo = false;
 
+  const cgIdsString = Object.values(CG_IDS).join(',');
+  const allCryptoSyms = Object.keys(CG_IDS);
+
   // Fetch crypto & fiat in parallel for maximum speed
   const [cgResult, clpResult, eurResult] = await Promise.allSettled([
     fetchWithTimeout(
-      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,cardano,ripple,dogecoin,avalanche-2&vs_currencies=usd&include_24hr_change=true',
+      `https://api.coingecko.com/api/v3/simple/price?ids=${cgIdsString}&vs_currencies=usd&include_24hr_change=true`,
     ),
     fetchWithTimeout('https://mindicador.cl/api/dolar'),
     fetchWithTimeout('https://mindicador.cl/api/euro'),
   ]);
-
-  const allCryptoSyms = ['BTC', 'ETH', 'SOL', 'ADA', 'XRP', 'DOGE', 'AVAX'];
 
   // Process CoinGecko
   if (cgResult.status === 'fulfilled' && cgResult.value.ok) {
