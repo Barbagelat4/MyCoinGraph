@@ -109,45 +109,87 @@ export default function MarketView() {
     setUsdValue(v);
   };
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showAllAssets, setShowAllAssets] = useState(false);
+
+  const filteredAssets = useMemo(() => {
+    if (!searchQuery.trim()) return ASSETS;
+    const q = searchQuery.toLowerCase();
+    return ASSETS.filter((sym) => {
+      const info = ASSET_INFO[sym];
+      return sym.toLowerCase().includes(q) || info.name.toLowerCase().includes(q);
+    });
+  }, [searchQuery]);
+
   return (
     <div className="space-y-6">
-      {/* Asset selector */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {ASSETS.map((sym) => {
-          const q = quotes[sym];
-          const active = selected === sym;
-          const cInfo = ASSET_INFO[sym as keyof typeof ASSET_INFO];
-          return (
-            <button
-              key={sym}
-              onClick={() => setSelected(sym)}
-              className={`rounded-xl border p-4 text-left transition-all duration-200 ${
-                active
-                  ? 'border-sky-500/60 bg-sky-500/10 shadow-[0_0_0_1px_rgba(14,165,233,0.3)]'
-                  : 'border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-white"
-                  style={{ background: cInfo.color }}
+      {/* Search & Collapsible Asset Selector */}
+      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4 backdrop-blur-xl shadow-lg">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              placeholder="🔍 Buscar entre más de 35 criptomonedas y divisas (ej. BTC, ETH, USDT, SHIB...)"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setShowAllAssets(true);
+              }}
+              className="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 transition-all focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+            />
+          </div>
+          <button
+            onClick={() => setShowAllAssets((prev) => !prev)}
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-700"
+          >
+            {showAllAssets ? 'Ocultar listado ▲' : `Ver catálogo (${ASSETS.length}) ▼`}
+          </button>
+        </div>
+
+        {/* Collapsible / Searchable Grid */}
+        {(showAllAssets || searchQuery.trim().length > 0) && (
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-6 max-h-80 overflow-y-auto pr-1">
+            {filteredAssets.map((sym) => {
+              const q = quotes[sym];
+              const active = selected === sym;
+              const cInfo = ASSET_INFO[sym as keyof typeof ASSET_INFO];
+              return (
+                <button
+                  key={sym}
+                  onClick={() => {
+                    setSelected(sym);
+                    setShowAllAssets(false);
+                    setSearchQuery('');
+                  }}
+                  className={`rounded-xl border p-3 text-left transition-all duration-200 ${
+                    active
+                      ? 'border-sky-500/60 bg-sky-500/15 shadow-[0_0_15px_rgba(14,165,233,0.2)]'
+                      : 'border-slate-800/80 bg-slate-950/40 hover:border-slate-700 hover:bg-slate-900'
+                  }`}
                 >
-                  {sym.slice(0, 3) === 'USD' ? '$' : sym.slice(0, 2)}
-                </span>
-                <span className="text-sm font-semibold text-white">{sym}</span>
-              </div>
-              <p className="mt-2 font-mono text-sm text-slate-300 tabular-nums">
-                {q ? `$${q.price.toLocaleString('en-US', { maximumFractionDigits: q.price < 10 ? 2 : 0 })}` : '…'}
-              </p>
-              {q && (
-                <p className={`text-xs ${q.change24h >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {q.change24h >= 0 ? '+' : ''}
-                  {q.change24h.toFixed(2)}%
-                </p>
-              )}
-            </button>
-          );
-        })}
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-[9px] font-bold text-white shadow"
+                      style={{ background: cInfo.color }}
+                    >
+                      {sym.slice(0, 3) === 'USD' ? '$' : sym.slice(0, 2)}
+                    </span>
+                    <span className="text-xs font-bold text-white">{sym}</span>
+                  </div>
+                  <p className="mt-1 font-mono text-xs text-slate-300 tabular-nums">
+                    {q ? `$${q.price.toLocaleString('en-US', { maximumFractionDigits: q.price < 10 ? 2 : 0 })}` : '…'}
+                  </p>
+                  {q && (
+                    <p className={`text-[10px] font-medium ${q.change24h >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                      {q.change24h >= 0 ? '+' : ''}
+                      {q.change24h.toFixed(2)}%
+                    </p>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Chart card */}

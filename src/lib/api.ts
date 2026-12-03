@@ -27,7 +27,18 @@ const CG_IDS: Record<string, string> = {
   RLUSD: 'ripple-usd',
   UNI: 'uniswap',
   AVAX: 'avalanche-2',
+  SHIB: 'shiba-inu',
+  DOT: 'polkadot',
+  POL: 'polygon-ecosystem-token',
+  ICP: 'internet-computer',
+  SUI: 'sui',
+  APT: 'aptos',
+  ARB: 'arbitrum',
+  OP: 'optimism',
+  FIL: 'filecoin',
+  ATOM: 'cosmos',
 };
+
 
 
 const CG_DAYS: Record<Timeframe, string> = {

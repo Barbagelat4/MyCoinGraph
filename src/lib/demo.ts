@@ -55,9 +55,20 @@ export const DEMO_QUOTES: Record<string, AssetQuote> = {
   RLUSD: { symbol: 'RLUSD', price: 1.0000, change24h: 0.0, series: [] },
   UNI: { symbol: 'UNI', price: 4.5820, change24h: 3.5, series: [] },
   AVAX: { symbol: 'AVAX', price: 6.1900, change24h: 1.9, series: [] },
+  SHIB: { symbol: 'SHIB', price: 0.000022, change24h: 4.1, series: [] },
+  DOT: { symbol: 'DOT', price: 6.45, change24h: -0.8, series: [] },
+  POL: { symbol: 'POL', price: 0.52, change24h: 1.4, series: [] },
+  ICP: { symbol: 'ICP', price: 8.12, change24h: 2.5, series: [] },
+  SUI: { symbol: 'SUI', price: 3.25, change24h: 6.7, series: [] },
+  APT: { symbol: 'APT', price: 5.80, change24h: 1.1, series: [] },
+  ARB: { symbol: 'ARB', price: 0.65, change24h: -1.5, series: [] },
+  OP: { symbol: 'OP', price: 1.42, change24h: 2.0, series: [] },
+  FIL: { symbol: 'FIL', price: 4.10, change24h: -0.3, series: [] },
+  ATOM: { symbol: 'ATOM', price: 5.25, change24h: 0.8, series: [] },
   'USD/CLP': { symbol: 'USD/CLP', price: 1011.0, change24h: 0.3, series: [] },
   'EUR/USD': { symbol: 'EUR/USD', price: 1.045, change24h: -0.15, series: [] },
 };
+
 
 
 export function generateDemoSeries(

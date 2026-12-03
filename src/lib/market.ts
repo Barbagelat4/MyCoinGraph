@@ -8,7 +8,8 @@ export interface AssetInfo {
 export const ASSETS = [
   'BTC', 'ETH', 'USDT', 'BNB', 'USDC', 'XRP', 'SOL', 'TRX', 'HYPE', 'ZEC',
   'DOGE', 'LEO', 'XMR', 'LINK', 'ADA', 'USDe', 'DAI', 'XLM', 'BCH', 'NEAR',
-  'LTC', 'CC', 'RLUSD', 'UNI', 'AVAX', 'USD/CLP', 'EUR/USD'
+  'LTC', 'CC', 'RLUSD', 'UNI', 'AVAX', 'SHIB', 'DOT', 'POL', 'ICP', 'SUI',
+  'APT', 'ARB', 'OP', 'FIL', 'ATOM', 'USD/CLP', 'EUR/USD'
 ] as const;
 
 export type Asset = (typeof ASSETS)[number];
@@ -39,7 +40,18 @@ export const ASSET_INFO: Record<Asset, AssetInfo> = {
   RLUSD: { symbol: 'RLUSD', name: 'Ripple USD', color: '#0085ff', isFiat: false },
   UNI: { symbol: 'UNI', name: 'Uniswap', color: '#ff007a', isFiat: false },
   AVAX: { symbol: 'AVAX', name: 'Avalanche', color: '#e84142', isFiat: false },
+  SHIB: { symbol: 'SHIB', name: 'Shiba Inu', color: '#e3a018', isFiat: false },
+  DOT: { symbol: 'DOT', name: 'Polkadot', color: '#e6007a', isFiat: false },
+  POL: { symbol: 'POL', name: 'Polygon', color: '#8247e5', isFiat: false },
+  ICP: { symbol: 'ICP', name: 'Internet Computer', color: '#29abe2', isFiat: false },
+  SUI: { symbol: 'SUI', name: 'Sui', color: '#4a90e2', isFiat: false },
+  APT: { symbol: 'APT', name: 'Aptos', color: '#2b2b2b', isFiat: false },
+  ARB: { symbol: 'ARB', name: 'Arbitrum', color: '#28a0f0', isFiat: false },
+  OP: { symbol: 'OP', name: 'Optimism', color: '#ff0420', isFiat: false },
+  FIL: { symbol: 'FIL', name: 'Filecoin', color: '#0090ff', isFiat: false },
+  ATOM: { symbol: 'ATOM', name: 'Cosmos', color: '#2e3148', isFiat: false },
   'USD/CLP': { symbol: 'USD/CLP', name: 'Dólar observado', color: '#38bdf8', isFiat: true },
   'EUR/USD': { symbol: 'EUR/USD', name: 'Euro / Dólar', color: '#3b82f6', isFiat: true },
 };
+
 
