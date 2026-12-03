@@ -307,43 +307,43 @@ export default function SimulatorView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Efectivo disponible</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-white tabular-nums">
+        <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 backdrop-blur-xl shadow-lg">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Efectivo disponible</p>
+          <p className="mt-2 font-mono text-2xl font-bold text-white tabular-nums">
             ${state.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Valor de posiciones</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-white tabular-nums">
+        <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 backdrop-blur-xl shadow-lg">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Valor de posiciones</p>
+          <p className="mt-2 font-mono text-2xl font-bold text-white tabular-nums">
             ${totals.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Ganancia / Pérdida (P&amp;L)</p>
-          <p className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${pnlColor}`}>
+        <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 backdrop-blur-xl shadow-lg">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Ganancia / Pérdida (P&amp;L)</p>
+          <p className={`mt-2 font-mono text-2xl font-bold tabular-nums ${pnlColor}`}>
             {totals.pnl >= 0 ? '+' : '−'}${Math.abs(totals.pnl).toLocaleString('en-US', { maximumFractionDigits: 2 })}{' '}
-            <span className="text-base">({totals.pnlPct >= 0 ? '+' : '−'}{Math.abs(totals.pnlPct).toFixed(2)}%)</span>
+            <span className="text-base font-medium">({totals.pnlPct >= 0 ? '+' : '−'}{Math.abs(totals.pnlPct).toFixed(2)}%)</span>
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         {/* Trade form */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
-          <h3 className="text-base font-semibold text-white">Nueva operación simulada</h3>
+        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-6 backdrop-blur-xl shadow-xl lg:col-span-2">
+          <h3 className="text-base font-semibold tracking-tight text-white">Nueva operación simulada</h3>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             {(['buy', 'sell'] as const).map((s) => (
               <button
                 key={s}
                 onClick={() => setSide(s)}
-                className={`rounded-lg border py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-xl border py-2.5 text-sm font-semibold transition-all duration-200 ${
                   side === s
                     ? s === 'buy'
-                      ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300'
-                      : 'border-red-500 bg-red-500/15 text-red-300'
-                    : 'border-slate-700 text-slate-400 hover:text-slate-200'
+                      ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                      : 'border-red-500/60 bg-red-500/15 text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.2)]'
+                    : 'border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700 hover:text-slate-200'
                 }`}
               >
                 {s === 'buy' ? 'Comprar' : 'Vender'}
