@@ -89,7 +89,7 @@ export default function App() {
         </p>
       </footer>
 
-      <TourModal isOpen={showTour} onClose={handleCloseTour} onSwitchTab={setTab} />
+      <TourModal isOpen={showTour} onClose={handleCloseTour} />
     </div>
   );
 }

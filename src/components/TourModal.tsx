@@ -1,58 +1,46 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { CandlestickChart, Wallet, TrendingUp, Sparkles, X, ArrowRight, ArrowLeft } from 'lucide-react';
 
 interface TourModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSwitchTab: (tab: 'market' | 'simulator') => void;
 }
 
 const TOUR_STEPS = [
   {
     title: '¡Bienvenido a MyCoinGraph! 🚀',
     desc: 'Tu terminal financiero educativo. Te guiaremos paso a paso para que aprendas a usar cada herramienta y función.',
-    targetTab: 'market' as const,
     icon: Sparkles,
     color: 'from-sky-500 to-emerald-500',
   },
   {
     title: '📈 Selector de Activos y Gráficos',
     desc: 'Aquí puedes elegir entre Bitcoin, Ethereum, Solana y Dólar Observado. Las gráficas se mueven en tiempo real y puedes cambiar temporalidades (1D, 7D, 1M) o activar la SMA.',
-    targetTab: 'market' as const,
     icon: CandlestickChart,
     color: 'from-sky-500 to-indigo-500',
   },
   {
     title: '💱 Conversor USD / CLP',
     desc: 'Convierte al instante entre dólares y pesos chilenos utilizando la cotización oficial actualizada.',
-    targetTab: 'market' as const,
     icon: TrendingUp,
     color: 'from-amber-500 to-emerald-500',
   },
   {
     title: '💼 Simulador - Saldo y P&L',
-    desc: '¡Cambiamos al Simulador! Aquí manejas un capital virtual de $10,000 USD. Tu efectivo, valor de posiciones y P&L (Ganancias/Pérdidas) se calculan y mueven en vivo.',
-    targetTab: 'simulator' as const,
+    desc: 'En la pestaña del Simulador manejas un capital virtual de $10,000 USD. Tu efectivo, valor de posiciones y P&L se calculan y mueven en vivo.',
     icon: Wallet,
     color: 'from-emerald-500 to-teal-500',
   },
   {
     title: '🛒 Panel de Operaciones (Comprar / Vender)',
     desc: 'Elige el activo, ingresa el monto en USD y ejecuta órdenes de compra o venta al precio de mercado en tiempo real. Abajo verás tus posiciones abiertas e historial.',
-    targetTab: 'simulator' as const,
     icon: Wallet,
     color: 'from-sky-600 to-emerald-600',
   },
 ];
 
-export default function TourModal({ isOpen, onClose, onSwitchTab }: TourModalProps) {
+export default function TourModal({ isOpen, onClose }: TourModalProps) {
   const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    if (isOpen) {
-      onSwitchTab(TOUR_STEPS[step].targetTab);
-    }
-  }, [step, isOpen, onSwitchTab]);
 
   if (!isOpen) return null;
 
@@ -61,9 +49,7 @@ export default function TourModal({ isOpen, onClose, onSwitchTab }: TourModalPro
 
   const handleNext = () => {
     if (step < TOUR_STEPS.length - 1) {
-      const nextStep = step + 1;
-      setStep(nextStep);
-      onSwitchTab(TOUR_STEPS[nextStep].targetTab);
+      setStep(step + 1);
     } else {
       onClose();
     }
@@ -71,9 +57,7 @@ export default function TourModal({ isOpen, onClose, onSwitchTab }: TourModalPro
 
   const handlePrev = () => {
     if (step > 0) {
-      const prevStep = step - 1;
-      setStep(prevStep);
-      onSwitchTab(TOUR_STEPS[prevStep].targetTab);
+      setStep(step - 1);
     }
   };
 
@@ -93,14 +77,9 @@ export default function TourModal({ isOpen, onClose, onSwitchTab }: TourModalPro
             <Icon className="h-6 w-6 text-white" />
           </span>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                Paso {step + 1} de {TOUR_STEPS.length}
-              </span>
-              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400 uppercase">
-                Modo {current.targetTab === 'market' ? 'Mercado' : 'Simulador'}
-              </span>
-            </div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+              Paso {step + 1} de {TOUR_STEPS.length}
+            </span>
             <h2 className="text-xl font-bold text-white">{current.title}</h2>
           </div>
         </div>
