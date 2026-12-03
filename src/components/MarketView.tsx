@@ -111,13 +111,6 @@ export default function MarketView() {
 
   return (
     <div className="space-y-6">
-      {isDemo && (
-        <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-300">
-          <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-          Modo demostración educativa: los datos mostrados son de ejemplo, no en vivo.
-        </div>
-      )}
-
       {/* Asset selector */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {ASSETS.map((sym) => {
