@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Candle } from '@/lib/types';
 
 interface PriceChartProps {
@@ -6,35 +7,14 @@ interface PriceChartProps {
   color: string;
 }
 
-function buildPath(
-  candles: Candle[],
-  width: number,
-  height: number,
-  min: number,
-  max: number,
-): string {
-  const range = max - min || 1;
-  const step = candles.length > 1 ? width / (candles.length - 1) : width;
-  return candles
-    .map((c, i) => {
-      const x = i * step;
-      const y = height - ((c.price - min) / range) * height;
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`;
-    })
-    .join(' ');
-}
-
 export default function PriceChart({ candles, showSma, color }: PriceChartProps) {
-  const W = 800;
-  const H = 260;
-  const PAD = 8;
+  const W = 900;
+  const H = 320;
+  const PAD = 40;
+  const [hi, setHi] = useState<number | null>(null);
 
   if (candles.length < 2) {
-    return (
-      <div className="flex h-64 items-center justify-center text-sm text-slate-500">
-        Cargando gráfico…
-      </div>
-    );
+    return <div className="flex h-72 items-center justify-center text-sm text-slate-500">Cargando gráfico…</div>;
   }
 
   const prices = candles.map((c) => c.price);
@@ -44,89 +24,101 @@ export default function PriceChart({ candles, showSma, color }: PriceChartProps)
   min -= pad;
   max += pad;
 
-  const range = max - min;
-  const line = buildPath(candles, W - PAD * 2, H - PAD * 2, min, max);
-  const areaPath = `${line} L${W - PAD},${H - PAD} L${PAD},${H - PAD} Z`;
+  const range = max - min || 1;
+  const chartW = W - PAD * 2;
+  const chartH = H - PAD * 2;
+  const getX = (i: number) => PAD + (i / (candles.length - 1)) * chartW;
+  const getY = (p: number) => PAD + chartH * (1 - (p - min) / range);
 
-  // SMA(10) overlay
+  const line = candles.map((c, i) => `${i === 0 ? 'M' : 'L'}${getX(i).toFixed(1)},${getY(c.price).toFixed(1)}`).join(' ');
+  const areaPath = `${line} L${getX(candles.length - 1)},${H - PAD} L${PAD},${H - PAD} Z`;
+
   let smaPath = '';
   if (showSma && candles.length >= 10) {
-    const period = 10;
     const pts: [number, number][] = [];
     let sum = 0;
     for (let i = 0; i < candles.length; i++) {
       sum += candles[i].price;
-      if (i >= period) sum -= candles[i - period].price;
-      if (i >= period - 1) {
-        const x = PAD + (i / (candles.length - 1)) * (W - PAD * 2);
-        const y = PAD + (H - PAD * 2) * (1 - (sum / period - min) / range);
-        pts.push([x, y]);
-      }
+      if (i >= 10) sum -= candles[i - 10].price;
+      if (i >= 9) pts.push([getX(i), getY(sum / 10)]);
     }
-    smaPath = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+    smaPath = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
   }
 
   const first = candles[0].price;
   const last = candles[candles.length - 1].price;
   const up = last >= first;
   const stroke = up ? color : '#f87171';
-  const gradientId = `grad-${up ? 'up' : 'down'}`;
+  const gradId = `grad-${up ? 'up' : 'down'}`;
+
+  const idx = hi !== null ? hi : candles.length - 1;
+  const activePrice = (candles[idx] ?? candles[candles.length - 1]).price;
+  const activeTime = new Date((candles[idx] ?? candles[candles.length - 1]).time).toLocaleTimeString('es-CL', { timeStyle: 'medium' });
+  const pctChange = ((activePrice - first) / first) * 100;
+
+  const handleMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    setHi(Math.round(relX * (candles.length - 1)));
+  };
+
+  const gridPrices = [min + range * 0.25, min + range * 0.5, min + range * 0.75, max];
 
   return (
-    <div className="relative">
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
-        style={{ height: 260 }}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Gráfico de precios"
-      >
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={stroke} stopOpacity="0.25" />
-            <stop offset="100%" stopColor={stroke} stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[0.25, 0.5, 0.75].map((f) => (
-          <line
-            key={f}
-            x1={PAD}
-            x2={W - PAD}
-            y1={PAD + f * (H - PAD * 2)}
-            y2={PAD + f * (H - PAD * 2)}
-            stroke="#1e293b"
-            strokeWidth="1"
-            strokeDasharray="4 6"
-          />
-        ))}
-        <path d={areaPath} fill={`url(#${gradientId})`} />
-        <path
-          d={line}
-          fill="none"
-          stroke={stroke}
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-        {smaPath && (
-          <path
-            d={smaPath}
-            fill="none"
-            stroke="#eab308"
-            strokeWidth="2"
-            strokeDasharray="6 4"
-            vectorEffect="non-scaling-stroke"
-          />
-        )}
-      </svg>
-      {showSma && smaPath && (
-        <div className="absolute right-2 top-2 flex items-center gap-1.5 rounded-md bg-slate-900/80 px-2 py-1 text-[11px] text-slate-300">
-          <span className="inline-block h-0.5 w-4" style={{ background: '#eab308' }} />
-          SMA 10
+    <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 shadow-2xl backdrop-blur-xl">
+      <div className="flex items-center justify-between gap-3 mb-3 border-b border-slate-800/80 pb-3">
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-lg font-bold text-white">${activePrice.toLocaleString('en-US', { maximumFractionDigits: activePrice < 10 ? 4 : 2 })}</span>
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${pctChange >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>
+            {pctChange >= 0 ? '+' : ''}{pctChange.toFixed(2)}%
+          </span>
+          <span className="text-xs text-slate-400">| {activeTime}</span>
         </div>
-      )}
+      </div>
+
+      <div className="relative w-full overflow-hidden cursor-crosshair">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none" style={{ maxHeight: 340 }} onMouseMove={handleMove} onMouseLeave={() => setHi(null)}>
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={stroke} stopOpacity="0.35" />
+              <stop offset="100%" stopColor={stroke} stopOpacity="0.0" />
+            </linearGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+            </filter>
+          </defs>
+
+          {gridPrices.map((p, i) => (
+            <g key={i}>
+              <line x1={PAD} x2={W - PAD} y1={getY(p)} y2={getY(p)} stroke="#1e293b" strokeWidth="1" strokeDasharray="4 4" />
+              <text x={W - PAD + 8} y={getY(p) + 4} fill="#64748b" fontSize="10" fontFamily="monospace">${p >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 }) : p.toFixed(2)}</text>
+            </g>
+          ))}
+
+          <path d={areaPath} fill={`url(#${gradId})`} />
+          {showSma && smaPath && <path d={smaPath} fill="none" stroke="#eab308" strokeWidth="2" strokeDasharray="5 3" />}
+          <path d={line} fill="none" stroke={stroke} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" filter="url(#glow)" />
+
+          {hi !== null && (
+            <g>
+              <line x1={getX(idx)} x2={getX(idx)} y1={PAD} y2={H - PAD} stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.8" />
+              <line x1={PAD} x2={W - PAD} y1={getY(activePrice)} y2={getY(activePrice)} stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.8" />
+              <circle cx={getX(idx)} cy={getY(activePrice)} r="6" fill={stroke} stroke="#ffffff" strokeWidth="2" className="animate-pulse" />
+            </g>
+          )}
+
+          {hi === null && <circle cx={getX(candles.length - 1)} cy={getY(last)} r="5" fill={stroke} stroke="#ffffff" strokeWidth="2" />}
+        </svg>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-2.5">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: stroke }} /><span className="font-medium text-slate-300">Precio en vivo</span></div>
+          {showSma && <div className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-amber-400" /><span className="font-medium text-slate-300">SMA 10</span></div>}
+        </div>
+        <p className="text-[11px] text-slate-500">Mueve el cursor</p>
+      </div>
     </div>
   );
 }
+
